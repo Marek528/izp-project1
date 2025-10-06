@@ -8,8 +8,7 @@
 #define MAX_ADDRESSES 60
 
 // functions
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[]);
-int find_suitable_address(char address[], int argc, char argv[], char *avaible_chars);
+void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars);
 bool does_string_starts_with_arg(int pos_address, char arg[], char address[]);
 bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
@@ -27,13 +26,23 @@ int main(int argc, char *argv[])
     char avaible_chars[MAX_ADDRESSES];
     int input = 0;
     int position = 0;
+    int idx_avaible_chars = 0;
 
     while ((input = getchar()) != EOF)
     {
         if (input == '\n' || position == MAX_LINE_LENGTH - 1)
         {
             address[position] = '\0';
-            find_suitable_address(address, argc, argv[1], avaible_chars);
+
+            if (argc == 1)
+            {
+                find_next_avaible_chars(address, 0, avaible_chars, NULL, &idx_avaible_chars);
+            }
+            else 
+            {
+                find_next_avaible_chars(address, strlen(argv[1]), avaible_chars, argv[1], &idx_avaible_chars);
+            }
+
             chars_to_alphabetical_order(avaible_chars);
             position = 0;
         }
@@ -47,7 +56,7 @@ int main(int argc, char *argv[])
     return 0;
 }
 
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[])
+void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars)
 {
     char char_to_check = char_to_uppercase(address[pos_address]);
     int idx = 0;
@@ -61,8 +70,8 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
     {
         if (!strchr(avaible_chars, char_to_check))
         {
-            avaible_chars[idx] = char_to_check;
-            idx++;
+            avaible_chars[*idx_avaible_chars] = char_to_check;
+            *idx_avaible_chars += 1;
             printf("avaible char: %c\n", char_to_check);
         }
     }
@@ -71,27 +80,11 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
     {
         if (!strchr(avaible_chars, char_to_check))
         {
-            avaible_chars[idx] = char_to_check;
-            idx++;
+            avaible_chars[*idx_avaible_chars] = char_to_check;
+            *idx_avaible_chars += 1;
             printf("avaible char: %c\n", char_to_check);
         }
     }
-}
-
-int find_suitable_address(char address[], int argc, char argv[], char *avaible_chars)
-{
-    if (argc == 1)
-    {
-        find_next_avaible_chars(address, 0, avaible_chars, NULL);
-    }
-    else 
-    {
-        find_next_avaible_chars(address, strlen(argv), avaible_chars, argv);
-    }
-
-    chars_to_alphabetical_order(avaible_chars);
-
-    return 0;
 }
 
 bool does_string_starts_with_arg(int pos_address, char arg[], char address[])
