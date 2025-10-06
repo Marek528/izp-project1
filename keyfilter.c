@@ -8,8 +8,9 @@
 #define MAX_ADDRESSES 60
 
 // functions
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars);
+void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[]);
 int find_suitable_address(char address[], int argc, char argv[], char *avaible_chars);
+bool does_string_starts_with_arg(int pos_address, char arg[], char address[]);
 bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
 void chars_to_alphabetical_order(char letters[]);
@@ -33,6 +34,7 @@ int main(int argc, char *argv[])
         {
             address[position] = '\0';
             find_suitable_address(address, argc, argv[1], avaible_chars);
+            chars_to_alphabetical_order(avaible_chars);
             position = 0;
         }
         else
@@ -40,22 +42,39 @@ int main(int argc, char *argv[])
             address[position] = input;
             position++;
         }
-
     }
 
     return 0;
 }
 
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars)
+void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[])
 {
     char char_to_check = char_to_uppercase(address[pos_address]);
     int idx = 0;
+    bool is_address_valid = false;
 
-    if (!strchr(avaible_chars, char_to_check))
+    if (pos_address != 0)
     {
-        avaible_chars[idx] = char_to_check;
-        idx++;
-        printf("avaible char: %c\n", char_to_check);
+        is_address_valid = does_string_starts_with_arg(pos_address, arg, address);
+    }
+    else
+    {
+        if (!strchr(avaible_chars, char_to_check))
+        {
+            avaible_chars[idx] = char_to_check;
+            idx++;
+            printf("avaible char: %c\n", char_to_check);
+        }
+    }
+
+    if (is_address_valid)
+    {
+        if (!strchr(avaible_chars, char_to_check))
+        {
+            avaible_chars[idx] = char_to_check;
+            idx++;
+            printf("avaible char: %c\n", char_to_check);
+        }
     }
 }
 
@@ -63,16 +82,41 @@ int find_suitable_address(char address[], int argc, char argv[], char *avaible_c
 {
     if (argc == 1)
     {
-        find_next_avaible_chars(address, 0, avaible_chars);
+        find_next_avaible_chars(address, 0, avaible_chars, NULL);
     }
     else 
     {
-        find_next_avaible_chars(address, strlen(argv), avaible_chars);
+        find_next_avaible_chars(address, strlen(argv), avaible_chars, argv);
     }
 
     chars_to_alphabetical_order(avaible_chars);
 
     return 0;
+}
+
+bool does_string_starts_with_arg(int pos_address, char arg[], char address[])
+{
+    int count_valid_chars = 0;
+    char uppercase_arg;
+    char uppercase_address;
+
+    for (int i = 0; i < pos_address; i++)
+    {
+        uppercase_arg = char_to_uppercase(arg[i]);
+        uppercase_address = char_to_uppercase(address[i]);
+
+        if (uppercase_arg == uppercase_address)
+        {
+            count_valid_chars++;
+        }
+    }
+
+    if (count_valid_chars == pos_address)
+    {
+        return true;
+    }
+
+    return false;
 }
 
 bool is_uppercase(int letter)
