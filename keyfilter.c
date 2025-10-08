@@ -12,7 +12,8 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
 bool does_string_starts_with_arg(int pos_address, char arg[], char address[]);
 bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
-void chars_to_alphabetical_order(char letters[]);
+void swap(char *x_ptr, char *y_ptr);
+void chars_to_alphabetical_order(char *letters, int size);
 
 int main(int argc, char *argv[])
 {
@@ -43,7 +44,6 @@ int main(int argc, char *argv[])
                 find_next_avaible_chars(address, strlen(argv[1]), avaible_chars, argv[1], &idx_avaible_chars);
             }
 
-            chars_to_alphabetical_order(avaible_chars);
             position = 0;
         }
         else
@@ -53,13 +53,30 @@ int main(int argc, char *argv[])
         }
     }
 
+    chars_to_alphabetical_order(avaible_chars, strlen(avaible_chars));
+
+    if (idx_avaible_chars == 0)
+    {
+        printf("Not found\n");
+    }
+    else
+    {
+        // if found print it
+
+        printf("Enable: ");
+        for (size_t i = 0; i < strlen(avaible_chars); i++)
+        {
+            printf("%c", avaible_chars[i]);
+        }
+        printf("\n");
+    }
+
     return 0;
 }
 
 void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars)
 {
     char char_to_check = char_to_uppercase(address[pos_address]);
-    int idx = 0;
     bool is_address_valid = false;
 
     if (pos_address != 0)
@@ -72,7 +89,7 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
         {
             avaible_chars[*idx_avaible_chars] = char_to_check;
             *idx_avaible_chars += 1;
-            printf("avaible char: %c\n", char_to_check);
+            // printf("avaible char: %c\n", char_to_check);
         }
     }
 
@@ -82,7 +99,7 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
         {
             avaible_chars[*idx_avaible_chars] = char_to_check;
             *idx_avaible_chars += 1;
-            printf("avaible char: %c\n", char_to_check);
+            // printf("avaible char: %c\n", char_to_check);
         }
     }
 }
@@ -134,7 +151,31 @@ int char_to_uppercase(int letter)
     }
 }
 
-void chars_to_alphabetical_order(char *letters)
+void swap(char *x_ptr, char *y_ptr)
 {
+    char temp = *x_ptr;
+    *x_ptr = *y_ptr;
+    *y_ptr = temp;
+}
 
+void chars_to_alphabetical_order(char *letters, int size_of_letters)
+{
+    bool swapped;
+    for (int i = 0; i < size_of_letters - 1; i++)
+    {
+        swapped = false;
+        for (int j = 0; j < size_of_letters - i - 1; j++)
+        { 
+            if (letters[j] > letters[j+1])
+            {
+                swap(&letters[j], &letters[j+1]);
+                swapped = true;
+            }
+        }
+
+        if (swapped == false)
+        {
+            break;
+        }
+    }
 }
