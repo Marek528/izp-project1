@@ -6,18 +6,25 @@
 // constants
 #define MAX_LINE_LENGTH 200
 #define MAX_ADDRESSES 60
+#define SUPPORTED_ARG_COUNT 2
 
 // functions
 void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars);
-bool does_string_starts_with_arg(int pos_address, char arg[], char address[]);
+bool find_valid_address(char *address, int address_length, char *avaible_chars, char arg[]);
+void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars);
+bool string_starts_with_arg(int pos_address, char arg[], char address[]);
+
 bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
+void print_string_to_uppercase(char *string);
+
 void swap(char *x_ptr, char *y_ptr);
 void chars_to_alphabetical_order(char *letters, int size);
+int mystrlen(const char *string);
 
 int main(int argc, char *argv[])
 {
-    if (argc > 2)
+    if (argc > SUPPORTED_ARG_COUNT)
     {
         fprintf(stderr, "Error: Wrong amount of arguments: %d, should be: 1 or 2\n", argc);
         return EXIT_FAILURE;
@@ -28,6 +35,8 @@ int main(int argc, char *argv[])
     int input = 0;
     int position = 0;
     int idx_avaible_chars = 0;
+    
+    bool found_address = false;
 
     while ((input = getchar()) != EOF)
     {
@@ -39,9 +48,10 @@ int main(int argc, char *argv[])
             {
                 find_next_avaible_chars(address, 0, avaible_chars, NULL, &idx_avaible_chars);
             }
-            else 
+            else
             {
                 find_next_avaible_chars(address, strlen(argv[1]), avaible_chars, argv[1], &idx_avaible_chars);
+                found_address = find_valid_address(address, strlen(address), avaible_chars, argv[1]);
             }
 
             position = 0;
@@ -53,15 +63,16 @@ int main(int argc, char *argv[])
         }
     }
 
-    chars_to_alphabetical_order(avaible_chars, strlen(avaible_chars));
-
     if (idx_avaible_chars == 0)
     {
-        printf("Not found\n");
+        if (found_address)
+        {
+            printf("Not found\n");
+        }
     }
     else
     {
-        // if found print it
+        chars_to_alphabetical_order(avaible_chars, strlen(avaible_chars));
 
         printf("Enable: ");
         for (size_t i = 0; i < strlen(avaible_chars); i++)
@@ -71,7 +82,7 @@ int main(int argc, char *argv[])
         printf("\n");
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars)
@@ -81,30 +92,92 @@ void find_next_avaible_chars(char address[], int pos_address, char *avaible_char
 
     if (pos_address != 0)
     {
-        is_address_valid = does_string_starts_with_arg(pos_address, arg, address);
+        is_address_valid = string_starts_with_arg(pos_address, arg, address);
     }
     else
     {
-        if (!strchr(avaible_chars, char_to_check))
-        {
-            avaible_chars[*idx_avaible_chars] = char_to_check;
-            *idx_avaible_chars += 1;
-            // printf("avaible char: %c\n", char_to_check);
-        }
+        append_to_array(avaible_chars, char_to_check, idx_avaible_chars);
     }
 
     if (is_address_valid)
     {
-        if (!strchr(avaible_chars, char_to_check))
-        {
-            avaible_chars[*idx_avaible_chars] = char_to_check;
-            *idx_avaible_chars += 1;
-            // printf("avaible char: %c\n", char_to_check);
-        }
+        append_to_array(avaible_chars, char_to_check, idx_avaible_chars);
     }
 }
 
-bool does_string_starts_with_arg(int pos_address, char arg[], char address[])
+bool find_valid_address(char *address, int address_length, char *avaible_chars, char arg[])
+{
+    // need to check idx_avaible_chars if it's larger than 0
+
+    
+
+
+    // how many occurencies were there ??
+    // if only one than print that -> !!! prob should do this in while loop !!!
+    // 
+    // if idx_avaible_chars is same as the length of the address
+    // check every char with that two arrays and if every char is match than print FOUND
+    bool found = false;
+
+    // printf("LENGTH: %d\n", address_length);
+    // printf("avai: %d\n", mystrlen(arg));
+
+    char curr_address;
+    char curr_avaible_char;
+
+    if (mystrlen(arg) == address_length)
+    {
+        for (int i = 0; i < address_length; i++)
+        {
+            curr_address = char_to_uppercase(address[i]);
+            curr_avaible_char = char_to_uppercase(avaible_chars[i]);
+
+            // printf("ADRESS: %c\n", curr_address);
+            // printf("CHAR: '%c'\n", avaible_chars[i]);
+
+            if (avaible_chars[i] == (char) 0)
+            {
+                printf("Found: ");
+                print_string_to_uppercase(address);
+                printf("\n");
+
+                return true;
+            }
+
+            if (curr_address == curr_avaible_char)
+            {
+               found = true; 
+            }
+        }
+    }
+
+    if (found)
+    {
+        printf("Found: ");
+        print_string_to_uppercase(address);
+        printf("\n");
+
+        return true;
+    }
+    else
+    {
+        return found;
+    }
+}
+
+void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars)
+{
+    if (!strchr(avaible_chars, char_to_check))
+    {
+        avaible_chars[*idx_avaible_chars] = char_to_check;
+        *idx_avaible_chars += 1;
+        // printf("appended char: %c\n", char_to_check);
+    }
+}
+
+// checks address with argument char by char and counts if matches chars
+// -> then return true if its the same amount as provided
+bool string_starts_with_arg(int pos_address, char arg[], char address[])
 {
     int count_valid_chars = 0;
     char uppercase_arg;
@@ -144,10 +217,15 @@ int char_to_uppercase(int letter)
     {
         return letter - 32;
     }
-    else
+
+    return letter;
+}
+
+void print_string_to_uppercase(char *string)
+{
+    for (int i = 0; i < mystrlen(string); i++)
     {
-        fprintf(stderr, "Error: wrong input, its not a letter!\n");
-        return EXIT_FAILURE;
+        printf("%c", char_to_uppercase(string[i]));
     }
 }
 
@@ -178,4 +256,15 @@ void chars_to_alphabetical_order(char *letters, int size_of_letters)
             break;
         }
     }
+}
+
+int mystrlen(const char *string)
+{
+    int count = 0;
+    while (string[count] != '\0')
+    {
+        count++;
+    }
+
+    return count;
 }
