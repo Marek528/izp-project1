@@ -42,6 +42,7 @@ int main(int argc, char *argv[])
 
     bool exact_match = false;
     char exact_match_address[MAX_LINE_LENGTH];
+    char found_address[MAX_LINE_LENGTH];
 
     int match_count = 0;
     int idx_avaible_chars = 0;
@@ -55,6 +56,7 @@ int main(int argc, char *argv[])
 
         if (starts_with(address, prefix))
         {
+            strcpy(found_address, address);
             // printf("address: %s starts with %s ? ans: %d\n", address, prefix, starts_with(address, prefix));
 
             // check if it's exact match
@@ -86,7 +88,11 @@ int main(int argc, char *argv[])
     {
         printf("Found: %s\n", exact_match_address);
     }
-    else if (match_count >= 1 && !exact_match)
+    else if (match_count == 1)
+    {
+        printf("Found: %s\n", found_address);
+    }
+    else if (match_count > 1 && !exact_match)
     {
         printf("Enable: %s\n", avaible_chars);
     }
@@ -149,7 +155,6 @@ void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_c
     {
         avaible_chars[*idx_avaible_chars] = char_to_check;
         *idx_avaible_chars += 1;
-        // printf("appended char: %c\n", char_to_check);
     }
 }
 
