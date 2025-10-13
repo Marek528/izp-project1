@@ -9,14 +9,12 @@
 #define SUPPORTED_ARG_COUNT 2
 
 // functions
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars);
-bool find_valid_address(char *address, int address_length, char *avaible_chars, char arg[]);
+void string_to_uppercase(char *string);
+bool starts_with(char *string, char *prefix);
 void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars);
-bool string_starts_with_arg(int pos_address, char arg[], char address[]);
 
 bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
-void print_string_to_uppercase(char *string);
 
 void swap(char *x_ptr, char *y_ptr);
 void chars_to_alphabetical_order(char *letters, int size);
@@ -30,181 +28,83 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    // getting prefix from argument
+    char *prefix = "";
+    if (argc == 2)
+    {
+        prefix = argv[1];
+    }
+
+    string_to_uppercase(prefix);
+
     char address[MAX_LINE_LENGTH];
     char avaible_chars[MAX_ADDRESSES];
-    int input = 0;
-    int position = 0;
+
+    bool exact_match = false;
+    char exact_match_address[MAX_LINE_LENGTH];
+
+    int match_count = 0;
     int idx_avaible_chars = 0;
-    
-    bool found_address = false;
+    char next_char;
 
-    while ((input = getchar()) != EOF)
+    while (fgets(address, sizeof(address), stdin) != NULL)
     {
-        if (input == '\n' || position == MAX_LINE_LENGTH - 1)
-        {
-            address[position] = '\0';
+        address[strcspn(address, "\n")] = '\0';
 
-            if (argc == 1)
+        string_to_uppercase(address);
+
+        if (starts_with(address, prefix))
+        {
+            // printf("address: %s starts with %s ? ans: %d\n", address, prefix, starts_with(address, prefix));
+
+            // check if it's exact match
+            if (mystrlen(address) == mystrlen(prefix))
             {
-                find_next_avaible_chars(address, 0, avaible_chars, NULL, &idx_avaible_chars);
+                exact_match = true;
+                strcpy(exact_match_address, address);
             }
-            else
+            else if (mystrlen(address) > mystrlen(prefix))
             {
-                find_next_avaible_chars(address, strlen(argv[1]), avaible_chars, argv[1], &idx_avaible_chars);
-                found_address = find_valid_address(address, strlen(address), avaible_chars, argv[1]);
+                // if there are more chars after prefix
+                next_char = address[mystrlen(prefix)];
+                append_to_array(avaible_chars, next_char, &idx_avaible_chars);
             }
 
-            position = 0;
-        }
-        else
-        {
-            address[position] = input;
-            position++;
+            match_count++;
         }
     }
 
-    if (idx_avaible_chars == 0)
-    {
-        if (found_address)
-        {
-            printf("Not found\n");
-        }
-    }
-    else
-    {
-        chars_to_alphabetical_order(avaible_chars, strlen(avaible_chars));
+    avaible_chars[idx_avaible_chars] = '\0';
 
-        printf("Enable: ");
-        for (size_t i = 0; i < strlen(avaible_chars); i++)
-        {
-            printf("%c", avaible_chars[i]);
-        }
-        printf("\n");
+    chars_to_alphabetical_order(avaible_chars, idx_avaible_chars);
+
+    if (match_count == 0)
+    {
+        printf("Not found\n");
+    }
+    else if (match_count == 1 && exact_match)
+    {
+        printf("Found: %s\n", exact_match_address);
+    }
+    else if (match_count >= 1 && !exact_match)
+    {
+        printf("Enable: %s\n", avaible_chars);
+    }
+    else if (exact_match && idx_avaible_chars > 0)
+    {
+        printf("Found: %s\n", exact_match_address);
+        printf("Enable: %s\n", avaible_chars);
     }
 
     return EXIT_SUCCESS;
 }
 
-void find_next_avaible_chars(char address[], int pos_address, char *avaible_chars, char arg[], int *idx_avaible_chars)
+void string_to_uppercase(char *string)
 {
-    char char_to_check = char_to_uppercase(address[pos_address]);
-    bool is_address_valid = false;
-
-    if (pos_address != 0)
+    for (int i = 0; i < mystrlen(string); i++)
     {
-        is_address_valid = string_starts_with_arg(pos_address, arg, address);
+        string[i] = char_to_uppercase(string[i]);
     }
-    else
-    {
-        append_to_array(avaible_chars, char_to_check, idx_avaible_chars);
-    }
-
-    if (is_address_valid)
-    {
-        append_to_array(avaible_chars, char_to_check, idx_avaible_chars);
-    }
-}
-
-bool find_valid_address(char *address, int address_length, char *avaible_chars, char arg[])
-{
-    // need to check idx_avaible_chars if it's larger than 0
-
-    
-
-
-    // how many occurencies were there ??
-    // if only one than print that -> !!! prob should do this in while loop !!!
-    // 
-    // if idx_avaible_chars is same as the length of the address
-    // check every char with that two arrays and if every char is match than print FOUND
-    bool found = false;
-
-    // printf("LENGTH: %d\n", address_length);
-    // printf("avai: %d\n", mystrlen(arg));
-
-    char curr_address;
-    char curr_avaible_char;
-
-    if (mystrlen(arg) == address_length)
-    {
-        for (int i = 0; i < address_length; i++)
-        {
-            curr_address = char_to_uppercase(address[i]);
-            curr_avaible_char = char_to_uppercase(avaible_chars[i]);
-
-            // printf("ADRESS: %c\n", curr_address);
-            // printf("CHAR: '%c'\n", avaible_chars[i]);
-
-            if (avaible_chars[i] == (char) 0)
-            {
-                printf("Found: ");
-                print_string_to_uppercase(address);
-                printf("\n");
-
-                return true;
-            }
-
-            if (curr_address == curr_avaible_char)
-            {
-               found = true; 
-            }
-        }
-    }
-
-    if (found)
-    {
-        printf("Found: ");
-        print_string_to_uppercase(address);
-        printf("\n");
-
-        return true;
-    }
-    else
-    {
-        return found;
-    }
-}
-
-void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars)
-{
-    if (!strchr(avaible_chars, char_to_check))
-    {
-        avaible_chars[*idx_avaible_chars] = char_to_check;
-        *idx_avaible_chars += 1;
-        // printf("appended char: %c\n", char_to_check);
-    }
-}
-
-// checks address with argument char by char and counts if matches chars
-// -> then return true if its the same amount as provided
-bool string_starts_with_arg(int pos_address, char arg[], char address[])
-{
-    int count_valid_chars = 0;
-    char uppercase_arg;
-    char uppercase_address;
-
-    for (int i = 0; i < pos_address; i++)
-    {
-        uppercase_arg = char_to_uppercase(arg[i]);
-        uppercase_address = char_to_uppercase(address[i]);
-
-        if (uppercase_arg == uppercase_address)
-        {
-            count_valid_chars++;
-        }
-    }
-
-    if (count_valid_chars == pos_address)
-    {
-        return true;
-    }
-
-    return false;
-}
-
-bool is_uppercase(int letter)
-{
-    return letter <= 90 && letter >= 65;
 }
 
 int char_to_uppercase(int letter)
@@ -221,11 +121,35 @@ int char_to_uppercase(int letter)
     return letter;
 }
 
-void print_string_to_uppercase(char *string)
+bool is_uppercase(int letter)
 {
-    for (int i = 0; i < mystrlen(string); i++)
+    return letter <= 90 && letter >= 65;
+}
+
+bool starts_with(char *string, char *prefix)
+{
+    for (int i = 0; i < mystrlen(prefix); i++)
     {
-        printf("%c", char_to_uppercase(string[i]));
+        if (string[i] == '\0')
+        {
+            return false;
+        }
+        else if (string[i] != prefix[i])
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars)
+{
+    if (!strchr(avaible_chars, char_to_check))
+    {
+        avaible_chars[*idx_avaible_chars] = char_to_check;
+        *idx_avaible_chars += 1;
+        // printf("appended char: %c\n", char_to_check);
     }
 }
 
