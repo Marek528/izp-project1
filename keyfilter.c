@@ -8,7 +8,21 @@
 #define MAX_ADDRESSES 60
 #define SUPPORTED_ARG_COUNT 2
 
+struct search_result
+{
+    char avaible_chars[MAX_ADDRESSES];
+    char exact_match_address[MAX_LINE_LENGTH];
+    char found_address[MAX_LINE_LENGTH];
+    bool exact_match;
+    int match_count;
+    int idx_avaible_chars;
+};
+
 // functions
+void proccess_addresses(char *prefix, struct search_result *results);
+void store_matching_address(char *address, char *prefix, struct search_result *results);
+void print_results(struct search_result *results);
+
 void string_to_uppercase(char *string);
 bool starts_with(char *string, char *prefix);
 void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars);
@@ -34,19 +48,18 @@ int main(int argc, char *argv[])
     {
         prefix = argv[1];
     }
-
     string_to_uppercase(prefix);
 
+    struct search_result results = {0};
+    proccess_addresses(prefix, &results);
+    print_results(&results);
+
+    return EXIT_SUCCESS;
+}
+
+void proccess_addresses(char *prefix, struct search_result *results)
+{
     char address[MAX_LINE_LENGTH];
-    char avaible_chars[MAX_ADDRESSES];
-
-    bool exact_match = false;
-    char exact_match_address[MAX_LINE_LENGTH];
-    char found_address[MAX_LINE_LENGTH];
-
-    int match_count = 0;
-    int idx_avaible_chars = 0;
-    char next_char;
 
     while (fgets(address, sizeof(address), stdin) != NULL)
     {
@@ -54,55 +67,63 @@ int main(int argc, char *argv[])
 
         string_to_uppercase(address);
 
-        if (starts_with(address, prefix))
-        {
-            strcpy(found_address, address);
-            // printf("address: %s starts with %s ? ans: %d\n", address, prefix, starts_with(address, prefix));
-
-            // check if it's exact match
-            if (mystrlen(address) == mystrlen(prefix))
-            {
-                exact_match = true;
-                strcpy(exact_match_address, address);
-            }
-            else if (mystrlen(address) > mystrlen(prefix))
-            {
-                // if there are more chars after prefix
-                next_char = address[mystrlen(prefix)];
-                append_to_array(avaible_chars, next_char, &idx_avaible_chars);
-            }
-
-            match_count++;
-        }
+        store_matching_address(address, prefix, results);
     }
 
-    avaible_chars[idx_avaible_chars] = '\0';
+    // setting last char to '\0' so when printing string it won't print something from address
+    results->avaible_chars[results->idx_avaible_chars] = '\0';
 
-    chars_to_alphabetical_order(avaible_chars, idx_avaible_chars);
+    chars_to_alphabetical_order(results->avaible_chars, results->idx_avaible_chars);
+}
 
-    if (match_count == 0)
+void store_matching_address(char *address, char *prefix, struct search_result *results)
+{
+    char next_char;
+
+    if (starts_with(address, prefix))
+    {
+        strcpy(results->found_address, address);
+
+        // check if it's exact match
+        if (mystrlen(address) == mystrlen(prefix))
+        {
+            results->exact_match = true;
+            strcpy(results->exact_match_address, address);
+        }
+        else if (mystrlen(address) > mystrlen(prefix))
+        {
+            // if there are more chars after prefix
+            next_char = address[mystrlen(prefix)];
+            append_to_array(results->avaible_chars, next_char, &results->idx_avaible_chars);
+        }
+
+        results->match_count++;
+    }
+}
+
+void print_results(struct search_result *results)
+{
+    if (results->match_count == 0)
     {
         printf("Not found\n");
     }
-    else if (match_count == 1 && exact_match)
+    else if (results->match_count == 1 && results->exact_match)
     {
-        printf("Found: %s\n", exact_match_address);
+        printf("Found: %s\n", results->exact_match_address);
     }
-    else if (match_count == 1)
+    else if (results->match_count == 1)
     {
-        printf("Found: %s\n", found_address);
+        printf("Found: %s\n", results->found_address);
     }
-    else if (match_count > 1 && !exact_match)
+    else if (results->match_count > 1 && !results->exact_match)
     {
-        printf("Enable: %s\n", avaible_chars);
+        printf("Enable: %s\n", results->avaible_chars);
     }
-    else if (exact_match && idx_avaible_chars > 0)
+    else if (results->exact_match && results->idx_avaible_chars > 0)
     {
-        printf("Found: %s\n", exact_match_address);
-        printf("Enable: %s\n", avaible_chars);
+        printf("Found: %s\n", results->exact_match_address);
+        printf("Enable: %s\n", results->avaible_chars);
     }
-
-    return EXIT_SUCCESS;
 }
 
 void string_to_uppercase(char *string)
