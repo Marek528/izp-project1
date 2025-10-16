@@ -5,8 +5,14 @@
 
 // constants
 #define MAX_LINE_LENGTH 200
-#define MAX_ADDRESSES 60
+#define MAX_ADDRESSES 128
 #define SUPPORTED_ARG_COUNT 2
+
+#define UPPERCASE_START 65
+#define UPPERCASE_END 90
+#define LOWECASE_START 97
+#define LOWERCASE_END 122
+#define TO_UPPER_DIFF 32
 
 struct search_result
 {
@@ -27,7 +33,6 @@ void string_to_uppercase(char *string);
 bool starts_with(char *string, char *prefix);
 void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars);
 
-bool is_uppercase(int letter);
 int char_to_uppercase(int letter);
 
 void swap(char *x_ptr, char *y_ptr);
@@ -44,7 +49,7 @@ int main(int argc, char *argv[])
 
     // getting prefix from argument
     char *prefix = "";
-    if (argc == 2)
+    if (argc == SUPPORTED_ARG_COUNT)
     {
         prefix = argv[1];
     }
@@ -70,7 +75,8 @@ void proccess_addresses(char *prefix, struct search_result *results)
         store_matching_address(address, prefix, results);
     }
 
-    // setting last char to '\0' so when printing string it won't print something from address
+    // setting last char to '\0'
+    // so when printing string it won't print something from address
     results->avaible_chars[results->idx_avaible_chars] = '\0';
 
     chars_to_alphabetical_order(results->avaible_chars, results->idx_avaible_chars);
@@ -136,21 +142,16 @@ void string_to_uppercase(char *string)
 
 int char_to_uppercase(int letter)
 {
-    if (is_uppercase(letter))
+    if (letter >= UPPERCASE_START && letter <= UPPERCASE_END)
     {
         return letter;
     }
-    else if (letter <= 122 && letter >= 97)
+    else if (letter >= LOWECASE_START && letter <= LOWERCASE_END)
     {
-        return letter - 32;
+        return letter - TO_UPPER_DIFF;
     }
 
     return letter;
-}
-
-bool is_uppercase(int letter)
-{
-    return letter <= 90 && letter >= 65;
 }
 
 bool starts_with(char *string, char *prefix)
