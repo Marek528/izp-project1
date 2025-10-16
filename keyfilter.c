@@ -76,7 +76,7 @@ void proccess_addresses(char *prefix, struct search_result_t *results)
         store_matching_address(address, prefix, results);
     }
 
-    // setting last char to '\0', so when printing string,
+    // setting last char in arr to '\0', so when printing string,
     // it won't print something from address
     results->avaible_chars[results->idx_avaible_chars] = '\0';
 
@@ -181,6 +181,12 @@ void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_c
     }
 }
 
+/**
+ * Swaps the values of two characters.
+ *
+ * @param x_ptr: Pointer to the first character
+ * @param y_ptr: Pointer to the second character
+ */
 void swap(char *x_ptr, char *y_ptr)
 {
     char temp = *x_ptr;
@@ -188,6 +194,12 @@ void swap(char *x_ptr, char *y_ptr)
     *y_ptr = temp;
 }
 
+/**
+ * Sorts characters from smallest to largest based on their ASCII values
+ *
+ * @param letters:          Unsorted array
+ * @param size_of_letters:  Size of array "letters"
+ */
 void chars_to_alphabetical_order(char *letters, int size_of_letters)
 {
     bool swapped;
@@ -210,6 +222,13 @@ void chars_to_alphabetical_order(char *letters, int size_of_letters)
     }
 }
 
+/**
+ * Gets size/length of provided string (array of chars)
+ *
+ * @param string: Array of chars to find length
+ *
+ * @return: Count of characters in string/array
+ */
 int mystrlen(const char *string)
 {
     int count = 0;
