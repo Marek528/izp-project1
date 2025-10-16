@@ -21,8 +21,8 @@ struct search_result_t
     char exact_match_address[MAX_LINE_LENGTH];  // address that exactly matches the prefix
     int match_count;                            // total number of addresses starting with the prefix
     char found_address[MAX_LINE_LENGTH];        // the first matching address (if no exact match exists)
-    char available_chars[MAX_ADDRESSES];          // list of next possible characters after the prefix
-    int idx_available_chars;                      // current length of available_chars array
+    char available_chars[MAX_ADDRESSES];        // list of next possible characters after the prefix
+    int idx_available_chars;                    // current length of available_chars array
 };
 
 // prototypes
@@ -113,8 +113,10 @@ void print_results(struct search_result_t *results)
     if (results->match_count == 0)
     {
         printf("Not found\n");
+        return;
     }
-    else if (results->match_count == 1)
+
+    if (results->match_count == 1)
     {
         if (results->exact_match)
         {
@@ -125,14 +127,17 @@ void print_results(struct search_result_t *results)
             printf("Found: %s\n", results->found_address);
         }
     }
-    else if (results->match_count > 1 && !results->exact_match)
+    else if (results->match_count > 1)
     {
-        printf("Enable: %s\n", results->available_chars);
-    }
-    else if (results->exact_match && results->idx_available_chars > 0)
-    {
-        printf("Found: %s\n", results->exact_match_address);
-        printf("Enable: %s\n", results->available_chars);
+        if (results->exact_match)
+        {
+            printf("Found: %s\n", results->exact_match_address);
+        }
+
+        if (results->idx_available_chars > 0)
+        {
+            printf("Enable: %s\n", results->available_chars);
+        }
     }
 }
 
