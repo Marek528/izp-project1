@@ -122,10 +122,6 @@ void print_results(struct search_result_t *results)
     {
         printf("Found: %s\n", results->found_address);
     }
-    else if (results->match_count > 1 && results->exact_match)
-    {
-        printf("Found: %s\n", results->exact_match_address);
-    }
     else if (results->match_count > 1 && !results->exact_match)
     {
         printf("Enable: %s\n", results->avaible_chars);
