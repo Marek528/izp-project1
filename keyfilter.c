@@ -14,20 +14,21 @@
 #define LOWERCASE_END 122
 #define TO_UPPER_DIFF 32
 
-struct search_result
+// stores the results of searching addresses by prefix
+struct search_result_t
 {
-    char avaible_chars[MAX_ADDRESSES];
-    char exact_match_address[MAX_LINE_LENGTH];
-    char found_address[MAX_LINE_LENGTH];
-    bool exact_match;
-    int match_count;
-    int idx_avaible_chars;
+    bool exact_match;                           // true if an exact match was found
+    char exact_match_address[MAX_LINE_LENGTH];  // address that exactly matches the prefix
+    int match_count;                            // total number of addresses starting with the prefix
+    char found_address[MAX_LINE_LENGTH];        // the first matching address (if no exact match exists)
+    char avaible_chars[MAX_ADDRESSES];          // list of next possible characters after the prefix
+    int idx_avaible_chars;                      // current length of avaible_chars array
 };
 
-// functions
-void proccess_addresses(char *prefix, struct search_result *results);
-void store_matching_address(char *address, char *prefix, struct search_result *results);
-void print_results(struct search_result *results);
+// prototypes
+void proccess_addresses(char *prefix, struct search_result_t *results);
+void store_matching_address(char *address, char *prefix, struct search_result_t *results);
+void print_results(struct search_result_t *results);
 
 void string_to_uppercase(char *string);
 bool starts_with(char *string, char *prefix);
@@ -55,14 +56,14 @@ int main(int argc, char *argv[])
     }
     string_to_uppercase(prefix);
 
-    struct search_result results = {0};
+    struct search_result_t results = {0};
     proccess_addresses(prefix, &results);
     print_results(&results);
 
     return EXIT_SUCCESS;
 }
 
-void proccess_addresses(char *prefix, struct search_result *results)
+void proccess_addresses(char *prefix, struct search_result_t *results)
 {
     char address[MAX_LINE_LENGTH];
 
@@ -75,14 +76,14 @@ void proccess_addresses(char *prefix, struct search_result *results)
         store_matching_address(address, prefix, results);
     }
 
-    // setting last char to '\0'
-    // so when printing string it won't print something from address
+    // setting last char to '\0', so when printing string,
+    // it won't print something from address
     results->avaible_chars[results->idx_avaible_chars] = '\0';
 
     chars_to_alphabetical_order(results->avaible_chars, results->idx_avaible_chars);
 }
 
-void store_matching_address(char *address, char *prefix, struct search_result *results)
+void store_matching_address(char *address, char *prefix, struct search_result_t *results)
 {
     char next_char;
 
@@ -107,7 +108,7 @@ void store_matching_address(char *address, char *prefix, struct search_result *r
     }
 }
 
-void print_results(struct search_result *results)
+void print_results(struct search_result_t *results)
 {
     if (results->match_count == 0)
     {
@@ -120,6 +121,10 @@ void print_results(struct search_result *results)
     else if (results->match_count == 1)
     {
         printf("Found: %s\n", results->found_address);
+    }
+    else if (results->match_count > 1 && results->exact_match)
+    {
+        printf("Found: %s\n", results->exact_match_address);
     }
     else if (results->match_count > 1 && !results->exact_match)
     {
