@@ -21,18 +21,18 @@ struct search_result_t
     char exact_match_address[MAX_LINE_LENGTH];  // address that exactly matches the prefix
     int match_count;                            // total number of addresses starting with the prefix
     char found_address[MAX_LINE_LENGTH];        // the first matching address (if no exact match exists)
-    char avaible_chars[MAX_ADDRESSES];          // list of next possible characters after the prefix
-    int idx_avaible_chars;                      // current length of avaible_chars array
+    char available_chars[MAX_ADDRESSES];          // list of next possible characters after the prefix
+    int idx_available_chars;                      // current length of available_chars array
 };
 
 // prototypes
-void proccess_addresses(char *prefix, struct search_result_t *results);
+void process_addresses(char *prefix, struct search_result_t *results);
 void store_matching_address(char *address, char *prefix, struct search_result_t *results);
 void print_results(struct search_result_t *results);
 
 void string_to_uppercase(char *string);
 bool starts_with(char *string, char *prefix);
-void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars);
+void append_to_array(char *available_chars, char char_to_check, int *idx_available_chars);
 
 int char_to_uppercase(int letter);
 
@@ -57,13 +57,13 @@ int main(int argc, char *argv[])
     string_to_uppercase(prefix);
 
     struct search_result_t results = {0};
-    proccess_addresses(prefix, &results);
+    process_addresses(prefix, &results);
     print_results(&results);
 
     return EXIT_SUCCESS;
 }
 
-void proccess_addresses(char *prefix, struct search_result_t *results)
+void process_addresses(char *prefix, struct search_result_t *results)
 {
     char address[MAX_LINE_LENGTH];
 
@@ -77,10 +77,10 @@ void proccess_addresses(char *prefix, struct search_result_t *results)
     }
 
     // setting last char in arr to '\0', so when printing string,
-    // it won't print something from address
-    results->avaible_chars[results->idx_avaible_chars] = '\0';
+    // it won't print something from address --> NOTE: rewrite pls
+    results->available_chars[results->idx_available_chars] = '\0';
 
-    chars_to_alphabetical_order(results->avaible_chars, results->idx_avaible_chars);
+    chars_to_alphabetical_order(results->available_chars, results->idx_available_chars);
 }
 
 void store_matching_address(char *address, char *prefix, struct search_result_t *results)
@@ -99,9 +99,9 @@ void store_matching_address(char *address, char *prefix, struct search_result_t 
         }
         else if (mystrlen(address) > mystrlen(prefix))
         {
-            // if there are more chars after prefix
+            // if there are more chars after prefix -> store them in array
             next_char = address[mystrlen(prefix)];
-            append_to_array(results->avaible_chars, next_char, &results->idx_avaible_chars);
+            append_to_array(results->available_chars, next_char, &results->idx_available_chars);
         }
 
         results->match_count++;
@@ -114,22 +114,25 @@ void print_results(struct search_result_t *results)
     {
         printf("Not found\n");
     }
-    else if (results->match_count == 1 && results->exact_match)
-    {
-        printf("Found: %s\n", results->exact_match_address);
-    }
     else if (results->match_count == 1)
     {
-        printf("Found: %s\n", results->found_address);
+        if (results->exact_match)
+        {
+            printf("Found: %s\n", results->exact_match_address);
+        }
+        else
+        {
+            printf("Found: %s\n", results->found_address);
+        }
     }
     else if (results->match_count > 1 && !results->exact_match)
     {
-        printf("Enable: %s\n", results->avaible_chars);
+        printf("Enable: %s\n", results->available_chars);
     }
-    else if (results->exact_match && results->idx_avaible_chars > 0)
+    else if (results->exact_match && results->idx_available_chars > 0)
     {
         printf("Found: %s\n", results->exact_match_address);
-        printf("Enable: %s\n", results->avaible_chars);
+        printf("Enable: %s\n", results->available_chars);
     }
 }
 
@@ -155,6 +158,15 @@ int char_to_uppercase(int letter)
     return letter;
 }
 
+/**
+ * Checks if string (address) starts with provided prefix.
+ *
+ * @param string: Provided string (address) to check
+ * @param prefix: Potential substring of the given string (address)
+ *
+ * @returns: true if string starts with prefix, false if prefix is longer
+ *           than string or at least one char is not the same
+ */
 bool starts_with(char *string, char *prefix)
 {
     for (int i = 0; i < mystrlen(prefix); i++)
@@ -172,17 +184,26 @@ bool starts_with(char *string, char *prefix)
     return true;
 }
 
-void append_to_array(char *avaible_chars, char char_to_check, int *idx_avaible_chars)
+/**
+ * Appends provided character to provided array, if it's not already there.
+ *
+ * @param available_chars:      Array of next available characters in address
+ * @param char_to_check:        Character to check with the array
+ * @param idx_available_chars:  Pointer to the length of the available_chars array
+ */ 
+void append_to_array(char *available_chars, char char_to_check, int *idx_available_chars)
 {
-    if (!strchr(avaible_chars, char_to_check))
+    if (!strchr(available_chars, char_to_check))
     {
-        avaible_chars[*idx_avaible_chars] = char_to_check;
-        *idx_avaible_chars += 1;
+        available_chars[*idx_available_chars] = char_to_check;
+        *idx_available_chars += 1;
     }
 }
 
 /**
  * Swaps the values of two characters.
+ *
+ * Helper function for sorting algorithms.
  *
  * @param x_ptr: Pointer to the first character
  * @param y_ptr: Pointer to the second character
@@ -195,10 +216,12 @@ void swap(char *x_ptr, char *y_ptr)
 }
 
 /**
- * Sorts characters from smallest to largest based on their ASCII values
+ * Sorts characters from smallest to largest based on their ASCII values.
+ *
+ * Uses bubble sort algorithm.
  *
  * @param letters:          Unsorted array
- * @param size_of_letters:  Size of array "letters"
+ * @param size_of_letters:  Size of the letters array
  */
 void chars_to_alphabetical_order(char *letters, int size_of_letters)
 {
@@ -223,11 +246,11 @@ void chars_to_alphabetical_order(char *letters, int size_of_letters)
 }
 
 /**
- * Gets size/length of provided string (array of chars)
+ * Gets size/length of provided string (array of chars).
  *
  * @param string: Array of chars to find length
  *
- * @return: Count of characters in string/array
+ * @returns: Count of characters in string/array
  */
 int mystrlen(const char *string)
 {
