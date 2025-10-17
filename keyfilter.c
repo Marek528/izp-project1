@@ -21,12 +21,12 @@ struct search_result_t
     char exact_match_address[MAX_LINE_LENGTH];  // address that exactly matches the prefix
     int match_count;                            // total number of addresses starting with the prefix
     char found_address[MAX_LINE_LENGTH];        // the first matching address (if no exact match exists)
-    char available_chars[MAX_ASCII_VALUES];        // list of next possible characters after the prefix
+    char available_chars[MAX_ASCII_VALUES];     // list of next possible characters after the prefix
     int idx_available_chars;                    // current length of available_chars array
 };
 
 // prototypes
-void process_addresses(char *prefix, struct search_result_t *results);
+void get_addresses(char *prefix, struct search_result_t *results);
 void store_matching_address(char *address, char *prefix, struct search_result_t *results);
 void print_results(struct search_result_t *results);
 
@@ -57,7 +57,14 @@ int main(int argc, char *argv[])
     string_to_uppercase(prefix);
 
     struct search_result_t results = {0};
-    process_addresses(prefix, &results);
+
+    get_addresses(prefix, &results);
+
+    // setting last char in arr to '\0', to prevent printing garbage
+    // when printing avaible_chars as string
+    results.available_chars[results.idx_available_chars] = '\0';
+    chars_to_alphabetical_order(results.available_chars, results.idx_available_chars);
+
     print_results(&results);
 
     return EXIT_SUCCESS;
@@ -66,13 +73,12 @@ int main(int argc, char *argv[])
 /**
  * Reads addresses from stdin and searches for matches with prefix from arguments.
  *
- * Processes each address by converting to uppercase and checking for matches.
- * After that, sorts available characters alphabetically.
+ * Processes each address by converting to uppercase and store them if start with prefix.
  *
  * @param prefix:  Array of characters to check with address
  * @param results: Pointer to structure with search results variables
  */
-void process_addresses(char *prefix, struct search_result_t *results)
+void get_addresses(char *prefix, struct search_result_t *results)
 {
     char address[MAX_LINE_LENGTH];
 
@@ -84,12 +90,6 @@ void process_addresses(char *prefix, struct search_result_t *results)
 
         store_matching_address(address, prefix, results);
     }
-
-    // setting last char in arr to '\0', to prevent printing garbage,
-    // when printing avaible_chars as string
-    results->available_chars[results->idx_available_chars] = '\0';
-
-    chars_to_alphabetical_order(results->available_chars, results->idx_available_chars);
 }
 
 /**
