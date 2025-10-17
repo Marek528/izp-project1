@@ -5,7 +5,7 @@
 
 // constants
 #define MAX_LINE_LENGTH 200
-#define MAX_ADDRESSES 128
+#define MAX_ASCII_VALUES 128
 #define SUPPORTED_ARG_COUNT 2
 
 #define UPPERCASE_START 65
@@ -21,7 +21,7 @@ struct search_result_t
     char exact_match_address[MAX_LINE_LENGTH];  // address that exactly matches the prefix
     int match_count;                            // total number of addresses starting with the prefix
     char found_address[MAX_LINE_LENGTH];        // the first matching address (if no exact match exists)
-    char available_chars[MAX_ADDRESSES];        // list of next possible characters after the prefix
+    char available_chars[MAX_ASCII_VALUES];        // list of next possible characters after the prefix
     int idx_available_chars;                    // current length of available_chars array
 };
 
@@ -63,6 +63,15 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 
+/**
+ * Reads addresses from stdin and searches for matches with prefix from arguments.
+ *
+ * Processes each address by converting to uppercase and checking for matches.
+ * After that, sorts available characters alphabetically.
+ *
+ * @param prefix:  Array of characters to check with address
+ * @param results: Pointer to structure with search results variables
+ */
 void process_addresses(char *prefix, struct search_result_t *results)
 {
     char address[MAX_LINE_LENGTH];
@@ -76,13 +85,23 @@ void process_addresses(char *prefix, struct search_result_t *results)
         store_matching_address(address, prefix, results);
     }
 
-    // setting last char in arr to '\0', so when printing string,
-    // it won't print something from address --> NOTE: rewrite pls
+    // setting last char in arr to '\0', to prevent printing garbage,
+    // when printing avaible_chars as string
     results->available_chars[results->idx_available_chars] = '\0';
 
     chars_to_alphabetical_order(results->available_chars, results->idx_available_chars);
 }
 
+/**
+ * Stores an address if it starts with prefix and updates results.
+ *
+ * Stores the address, checks for exact match, if it's not, than
+ * store the next available character after the prefix.
+ *
+ * @param address: Address to check
+ * @param prefix:  Array of characters to check with address
+ * @param results: Pointer to structure where match data is saved
+ */
 void store_matching_address(char *address, char *prefix, struct search_result_t *results)
 {
     char next_char;
@@ -91,7 +110,6 @@ void store_matching_address(char *address, char *prefix, struct search_result_t 
     {
         strcpy(results->found_address, address);
 
-        // check if it's exact match
         if (mystrlen(address) == mystrlen(prefix))
         {
             results->exact_match = true;
@@ -99,7 +117,6 @@ void store_matching_address(char *address, char *prefix, struct search_result_t 
         }
         else if (mystrlen(address) > mystrlen(prefix))
         {
-            // if there are more chars after prefix -> store them in array
             next_char = address[mystrlen(prefix)];
             append_to_array(results->available_chars, next_char, &results->idx_available_chars);
         }
@@ -108,6 +125,16 @@ void store_matching_address(char *address, char *prefix, struct search_result_t 
     }
 }
 
+/**
+ * Prints search results based on match count and exact match.
+ *
+ * Outputs:
+ * - "Not found" for no matches
+ * - "Found: <address>" for exact matches
+ * - "Enable: <chars>" for next avaible characters when there are multiple matches
+ *
+ * @param results: Pointer to structure with search results variables
+ */
 void print_results(struct search_result_t *results)
 {
     if (results->match_count == 0)
@@ -141,6 +168,11 @@ void print_results(struct search_result_t *results)
     }
 }
 
+/**
+ * Converts every single char in array to uppercase.
+ *
+ * @param string: Array of characters to change
+ */
 void string_to_uppercase(char *string)
 {
     for (int i = 0; i < mystrlen(string); i++)
@@ -149,6 +181,15 @@ void string_to_uppercase(char *string)
     }
 }
 
+/**
+ * Converts letter from lowercase to uppercase.
+ *
+ * @param letter: Character as an integer
+ *
+ * @returns: letter if character is not from alphabet
+ *           or it's already uppercase, otherwise returns
+ *           uppercase of the letter
+ */
 int char_to_uppercase(int letter)
 {
     if (letter >= UPPERCASE_START && letter <= UPPERCASE_END)
@@ -164,9 +205,9 @@ int char_to_uppercase(int letter)
 }
 
 /**
- * Checks if string (address) starts with provided prefix.
+ * Checks if string (address) starts with prefix.
  *
- * @param string: Provided string (address) to check
+ * @param string: String (address) to check
  * @param prefix: Potential substring of the given string (address)
  *
  * @returns: true if string starts with prefix, false if prefix is longer
@@ -190,7 +231,7 @@ bool starts_with(char *string, char *prefix)
 }
 
 /**
- * Appends provided character to provided array, if it's not already there.
+ * Appends character to array, if it's not already there.
  *
  * @param available_chars:      Array of next available characters in address
  * @param char_to_check:        Character to check with the array
@@ -251,9 +292,9 @@ void chars_to_alphabetical_order(char *letters, int size_of_letters)
 }
 
 /**
- * Gets size/length of provided string (array of chars).
+ * Gets size/length of string.
  *
- * @param string: Array of chars to find length
+ * @param string: Array of characters to find length
  *
  * @returns: Count of characters in string/array
  */
