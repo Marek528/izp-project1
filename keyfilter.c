@@ -44,7 +44,7 @@ int main(int argc, char *argv[])
 {
     if (argc > SUPPORTED_ARG_COUNT)
     {
-        fprintf(stderr, "Error: Wrong amount of arguments: %d, should be: 1 or 2\n", argc);
+        fprintf(stderr, "Error: Wrong amount of arguments: %d, should be: %d or less\n", argc, SUPPORTED_ARG_COUNT);
         return EXIT_FAILURE;
     }
 
